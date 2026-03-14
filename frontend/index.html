@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Electricity Price Monitoring & Forecasting System</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+
+<body>
+
+<div class="container-fluid">
+
+<!-- HEADER -->
+<header class="text-center py-5 bg-primary text-white">
+
+<h1 class="display-4 fw-bold">
+<i class="fas fa-bolt"></i>
+Electricity Price Monitoring & Forecasting
+</h1>
+
+<p class="lead">
+Real-time prices & ML-powered predictions for all Indian States & UTs
+</p>
+
+</header>
+
+
+
+<!-- LIVE PRICE SECTION -->
+<section id="live-prices" class="py-5">
+
+<div class="row">
+
+<div class="col-12">
+
+<div class="card shadow-lg">
+
+<div class="card-header bg-success text-white">
+
+<h2>
+<i class="fas fa-sync-alt fa-spin"></i>
+Live Electricity Prices
+</h2>
+
+<small class="text-white-50">
+Auto-updates every 5 seconds • All 36 States/UTs
+</small>
+
+</div>
+
+
+<div class="card-body p-0">
+
+<div class="table-responsive">
+
+<table class="table table-hover mb-0">
+
+<thead class="table-dark">
+
+<tr>
+<th>State/UT</th>
+<th>Current Price (₹/kWh)</th>
+<th>Change</th>
+</tr>
+
+</thead>
+
+<tbody id="price-table-body">
+<!-- Live data auto-populated -->
+</tbody>
+
+</table>
+
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+
+
+<!-- SEPARATOR -->
+<div class="py-5 bg-gradient text-center">
+
+<h3 class="text-white mb-0">
+<i class="fas fa-arrow-down"></i>
+Predict Next Month Prices Below
+</h3>
+
+</div>
+
+
+
+<!-- PREDICTION SECTION -->
+<section id="prediction-section" class="py-5 bg-light">
+
+<div class="row justify-content-center">
+
+
+<!-- PREDICTION FORM -->
+<div class="col-lg-6 mb-5">
+
+<div class="card shadow-lg border-info">
+
+<div class="card-header bg-info text-white">
+
+<h3>
+<i class="fas fa-magic"></i>
+Next Month Price Prediction
+</h3>
+
+<small>Enter conditions for accurate ML forecast</small>
+
+</div>
+
+
+
+<div class="card-body">
+
+<form id="predict-form">
+
+<div class="row g-3">
+
+
+<div class="col-md-6">
+<label class="form-label fw-bold">State/UT</label>
+
+<select class="form-select form-select-lg" id="state" required>
+<!-- Populated by JS -->
+</select>
+</div>
+
+
+
+<div class="col-md-6">
+<label class="form-label fw-bold">Target Month</label>
+
+<input
+type="number"
+class="form-control form-control-lg"
+id="month"
+min="1"
+max="12"
+value="7"
+required
+>
+</div>
+
+
+
+<div class="col-md-4">
+<label class="form-label fw-bold">Temperature (°C)</label>
+
+<input
+type="number"
+class="form-control form-control-lg"
+id="temperature"
+step="0.1"
+min="15"
+max="45"
+value="32"
+required
+>
+</div>
+
+
+
+<div class="col-md-4">
+<label class="form-label fw-bold">Weather</label>
+
+<select class="form-select form-control-lg" id="weather" required>
+<option value="Sunny">☀️ Sunny</option>
+<option value="Rainy">🌧️ Rainy</option>
+<option value="Cloudy">☁️ Cloudy</option>
+</select>
+</div>
+
+
+
+<div class="col-md-4">
+<label class="form-label fw-bold">Demand</label>
+
+<select class="form-select form-control-lg" id="demand" required>
+<option value="Low">⬇️ Low</option>
+<option value="Medium">➡️ Medium</option>
+<option value="High">⬆️ High</option>
+</select>
+</div>
+
+
+</div>
+
+
+
+<button type="submit" class="btn btn-primary btn-lg w-100 mt-4 shadow-lg">
+
+<i class="fas fa-brain me-2"></i>
+Predict Next Month Price
+
+</button>
+
+</form>
+
+</div>
+</div>
+</div>
+
+
+
+<!-- RESULT + GRAPH -->
+<div class="col-lg-6">
+
+
+<!-- PREDICTION RESULT -->
+<div
+id="prediction-result"
+class="card shadow-lg border-success h-100"
+style="display: none;"
+>
+
+<div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+
+<h3>
+<i class="fas fa-trophy"></i>
+Next Month Forecast
+</h3>
+
+<span
+id="next-month-label"
+class="badge bg-light text-dark fs-6"
+>
+</span>
+
+</div>
+
+
+
+<div class="card-body text-center p-5">
+
+<h1
+id="predicted-price"
+class="display-3 fw-bold text-success mb-4 lh-1"
+>
+₹7.25
+</h1>
+
+<h4 id="result-state" class="text-muted mb-4"></h4>
+
+<div class="alert alert-info shadow-sm">
+
+<i class="fas fa-robot me-2"></i>
+ML Prediction (Random Forest + Linear Regression)
+
+</div>
+
+<div class="mt-4">
+
+<small class="text-muted">
+Open any state in Live Prices above → Predict its next month!
+</small>
+
+</div>
+
+</div>
+</div>
+
+
+
+<!-- GRAPH -->
+<div
+id="graph-section"
+class="card shadow-lg mt-4"
+style="display: none;"
+>
+
+<div class="card-header bg-warning text-dark">
+
+<h4 id="graph-title">
+Price Trend - Last 12 Months
+</h4>
+
+</div>
+
+
+<div class="card-body p-0">
+
+<div style="height: 350px;">
+<canvas id="priceChart"></canvas>
+</div>
+
+</div>
+</div>
+
+
+</div>
+</div>
+</section>
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
